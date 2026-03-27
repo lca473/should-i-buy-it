@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Should I Flip It?">
+  <title>Should I Flip It?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 0.5px solid rgba(0,0,0,0.1);
+      padding: 1.75rem;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .app-sub {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 1.75rem;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 0.5px solid rgba(0,0,0,0.18);
+      border-radius: 8px;
+      outline: none;
+      color: #1a1a1a;
+      background: #fff;
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #1D9E75;
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+    }
+
+    .tax-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tax-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #1D9E75;
+      cursor: pointer;
+    }
+
+    .tax-toggle span {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .tax-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .btn-calc {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: #1D9E75;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 0.25rem;
+      transition: background 0.15s;
+    }
+
+    .btn-calc:active { background: #0F6E56; }
+
+    .btn-reset {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      color: #888;
+      background: transparent;
+      border: 0.5px solid rgba(0,0,0,0.12);
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-reset:active { background: #f5f5f0; }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid rgba(0,0,0,0.08);
+      margin: 1.5rem 0;
+    }
+
+    .result-hidden { display: none; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .metric {
+      background: #f7f7f4;
+      border-radius: 10px;
+      padding: 14px 12px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .metric-value.positive { color: #0F6E56; }
+    .metric-value.negative { color: #A32D2D; }
+
+    .breakdown {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .breakdown-row.total {
+      border-top: 0.5px solid rgba(0,0,0,0.1);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #1a1a1a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #1a1a1a; }
+      .app-wrap { background: #242424; border-color: rgba(255,255,255,0.08); }
+      .app-title { color: #f0f0f0; }
+      .app-sub { color: #888; }
+      .field label { color: #aaa; }
+      input[type="number"] { background: #2e2e2e; border-color: rgba(255,255,255,0.12); color: #f0f0f0; }
+      .tax-toggle span { color: #aaa; }
+      .tax-note { color: #666; }
+      .metric { background: #2e2e2e; }
+      .metric-label { color: #888; }
+      .metric-value { color: #f0f0f0; }
+      .breakdown { color: #888; }
+      .breakdown-row.total { color: #f0f0f0; border-color: rgba(255,255,255,0.1); }
+      .btn-reset { color: #666; border-color: rgba(255,255,255,0.1); }
+      .btn-reset:active { background: #2e2e2e; }
+      .divider { border-color: rgba(255,255,255,0.08); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <p class="app-title">Should I Flip it?</p>
+    <p class="app-sub">Enter your numbers to see if it's worth the flip.</p>
+
+    <div class="field">
+      <label>Item cost</label>
+      <input type="number" id="cost" placeholder="0.00" min="0" step="0.01">
+      <label class="tax-toggle">
+        <input type="checkbox" id="tax-toggle" checked>
+        <span>Include sales tax (7.75%)</span>
+      </label>
+      <p class="tax-note" id="tax-note"></p>
+    </div>
+
+    <div class="field">
+      <label>Potential sale price</label>
+      <input type="number" id="sale" placeholder="0.00" min="0" step="0.01">
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">Calculate</button>
+
+    <div id="results" class="result-hidden">
+      <hr class="divider">
+      <div class="metrics">
+        <div class="metric">
+          <p class="metric-label">Net profit</p>
+          <p class="metric-value" id="profit-val">—</p>
+        </div>
+        <div class="metric">
+          <p class="metric-label">ROI</p>
+          <p class="metric-value" id="roi-val">—</p>
+        </div>
+      </div>
+      <div class="breakdown">
+        <div class="breakdown-row"><span>Item cost</span><span id="b-cost">—</span></div>
+        <div id="tax-row" class="breakdown-row"><span>Sales tax (7.75%)</span><span id="b-tax">—</span></div>
+        <div class="breakdown-row"><span>Total cost</span><span id="b-total-cost">—</span></div>
+        <div class="breakdown-row"><span>Sale price</span><span id="b-sale">—</span></div>
+        <div class="breakdown-row"><span>Platform fee (20%)</span><span id="b-fee">—</span></div>
+        <div class="breakdown-row total"><span>Net profit</span><span id="b-net">—</span></div>
+      </div>
+      <button class="btn-reset" onclick="reset()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n) {
+      return (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
+    }
+
+    function updateTaxNote() {
+      var cost = parseFloat(document.getElementById('cost').value);
+      var taxOn = document.getElementById('tax-toggle').checked;
+      var note = document.getElementById('tax-note');
+      if (!isNaN(cost) && cost > 0 && taxOn) {
+        note.textContent = 'Total with tax: $' + (cost * 1.0775).toFixed(2);
+      } else {
+        note.textContent = '';
+      }
+    }
+
+    document.getElementById('cost').addEventListener('input', updateTaxNote);
+    document.getElementById('tax-toggle').addEventListener('change', updateTaxNote);
+
+    function calculate() {
+      var cost = parseFloat(document.getElementById('cost').value);
+      var sale = parseFloat(document.getElementById('sale').value);
+      var taxOn = document.getElementById('tax-toggle').checked;
+
+      if (isNaN(cost) || isNaN(sale) || cost <= 0 || sale <= 0) {
+        alert('Please enter valid numbers in both fields.');
+        return;
+      }
+
+      var tax = taxOn ? cost * 0.0775 : 0;
+      var totalCost = cost + tax;
+      var platformFee = sale * 0.20;
+      var netProfit = sale - platformFee - totalCost;
+      var roi = (netProfit / totalCost) * 100;
+
+      document.getElementById('b-cost').textContent = fmt(cost);
+      document.getElementById('b-tax').textContent = fmt(tax);
+      document.getElementById('b-total-cost').textContent = fmt(totalCost);
+      document.getElementById('b-sale').textContent = fmt(sale);
+      document.getElementById('b-fee').textContent = '-$' + platformFee.toFixed(2);
+      document.getElementById('b-net').textContent = fmt(netProfit);
+      document.getElementById('tax-row').style.display = taxOn ? 'flex' : 'none';
+
+      var profitEl = document.getElementById('profit-val');
+      var roiEl = document.getElementById('roi-val');
+      profitEl.textContent = fmt(netProfit);
+      roiEl.textContent = roi.toFixed(1) + '%';
+      profitEl.className = 'metric-value ' + (netProfit >= 0 ? 'positive' : 'negative');
+      roiEl.className = 'metric-value ' + (roi >= 0 ? 'positive' : 'negative');
+
+      document.getElementById('results').classList.remove('result-hidden');
+    }
+
+    function reset() {
+      document.getElementById('cost').value = '';
+      document.getElementById('sale').value = '';
+      document.getElementById('tax-note').textContent = '';
+      document.getElementById('tax-toggle').checked = true;
+      document.getElementById('results').classList.add('result-hidden');
+    }
+  </script>
+</body>
+</html>
